@@ -1,0 +1,45 @@
+
+name: Build MR Parkour
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MR-Parkour-source.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: |
+          unzip -o MR-Parkour-source.zip -d project
+
+      - name: Build APK
+        run: |
+          gradle -p project/MR-Parkour assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MR-Parkour-APK
+          path: project/MR-Parkour/app/build/outputs/apk/debug/*.apk
